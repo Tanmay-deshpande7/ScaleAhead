@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScaleAhead - Proactive Kubernetes Autoscaler & Benchmarking Suite</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Chart.js for real-time comparative visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">🌊</div>
+      <div class="brand-title">Scale<span>Ahead</span></div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard')">
+        📊 Benchmarks
+      </button>
+      <button class="tab-btn" onclick="switchTab('store')">
+        🛍️ E-Commerce Shop
+      </button>
+      <button class="tab-btn" onclick="switchTab('traffic')">
+        🎛️ Traffic Studio
+      </button>
+    </div>
+
+    <div class="cluster-status-pill">
+      <div class="status-dot"></div>
+      <span id="cluster-status-text">K8s Cluster Connected</span>
+    </div>
+  </nav>
+
+  <!-- Main Application Area -->
+  <main class="main-container">
+
+    <!-- 1. BENCHMARKS TAB -->
+    <section id="view-dashboard" class="view-section active">
+      
+      <!-- Top Live Summary Cards -->
+      <div class="scaler-cards-row">
+        <!-- Default HPA -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="scaler-badge-indicator badge-default"></span>
+              Kubernetes Default HPA
+            </div>
+            <span class="badge-tag" style="color: var(--color-default-hpa); font-size: 0.8rem; font-weight: 600;">Reactive (CPU > 70%)</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Active Pods:</span>
+            <span id="hpa-pods" class="metric-val" style="color: var(--color-default-hpa);">2</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">P95 Latency:</span>
+            <span id="hpa-latency" class="metric-val">22.5 ms</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Queue Backlog:</span>
+            <span id="hpa-queue" class="metric-val">0</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Est. Cost / hr:</span>
+            <span id="hpa-cost" class="metric-val">$0.16</span>
+          </div>
+        </div>
+
+        <!-- ScaleAhead Rule-Based -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="scaler-badge-indicator badge-rule"></span>
+              ScaleAhead Rule-Based
+            </div>
+            <span class="badge-tag" style="color: var(--color-rule-based); font-size: 0.8rem; font-weight: 600;">Queue Depth + dQ/dt</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Active Pods:</span>
+            <span id="rule-pods" class="metric-val" style="color: var(--color-rule-based);">2</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">P95 Latency:</span>
+            <span id="rule-latency" class="metric-val">20.1 ms</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Queue Backlog:</span>
+            <span id="rule-queue" class="metric-val">0</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Est. Cost / hr:</span>
+            <span id="rule-cost" class="metric-val">$0.16</span>
+          </div>
+        </div>
+
+        <!-- ScaleAhead ML Predictive -->
+        <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.4); box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="scaler-badge-indicator badge-ml"></span>
+              ScaleAhead ML Predictive
+            </div>
+            <span class="badge-tag" style="color: var(--color-ml-predictive); font-size: 0.8rem; font-weight: 600;">Proactive Time-Series</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Active Pods:</span>
+            <span id="ml-pods" class="metric-val" style="color: var(--color-ml-predictive);">2</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">P95 Latency:</span>
+            <span id="ml-latency" class="metric-val" style="color: #34d399;">18.2 ms</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Queue Backlog:</span>
+            <span id="ml-queue" class="metric-val">0</span>
+          </div>
+          <div class="scaler-metric-row">
+            <span style="color: var(--text-muted);">Est. Cost / hr:</span>
+            <span id="ml-cost" class="metric-val">$0.16</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparative Real-Time Charts -->
+      <div class="grid-cards" style="grid-template-columns: 1fr 1fr;">
+        <!-- Chart 1: Active Pod Count Over Time -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">📈 Pod Replica Scaling Timeline</div>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Incoming RPS: <strong id="live-rps-display" style="color: #60a5fa;">35.0</strong></span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-pods"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: P95 Latency (ms) -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">⚡ Response Latency (P95 in ms)</div>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Lower is better</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-latency"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Request Queue Backlog -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">📥 Request Queue Depth</div>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Unprocessed jobs backlog</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-queue"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Infrastructure Cost Index -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">💰 Estimated Infrastructure Cost ($/hr)</div>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Based on pod uptime</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-cost"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. E-COMMERCE SHOP TAB -->
+    <section id="view-store" class="view-section">
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <div class="card-header">
+          <div class="card-title">🛒 Sample E-Commerce Storefront</div>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            Purchasing items simulates real-world customer order workloads, pushing jobs directly into the processing queue.
+          </p>
+        </div>
+      </div>
+
+      <div class="products-grid" id="products-container">
+        <!-- Dynamic Product Cards injected via JavaScript -->
+      </div>
+    </section>
+
+    <!-- 3. TRAFFIC STUDIO TAB -->
+    <section id="view-traffic" class="view-section">
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <div class="card-header">
+          <div class="card-title">🎛️ Traffic Load Generator Studio</div>
+        </div>
+        <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Configure simulated traffic profiles or inject instant flash-sale surges to evaluate how each autoscaler reacts in real-time.
+        </p>
+
+        <!-- Manual RPS Slider -->
+        <div class="slider-container">
+          <div class="slider-header">
+            <span>Manual Traffic Load</span>
+            <span class="rps-value-badge"><span id="slider-rps-val">35</span> RPS</span>
+          </div>
+          <input type="range" id="rps-slider" class="custom-range" min="5" max="400" value="35" oninput="onSliderChange(this.value)">
+        </div>
+
+        <!-- Scenario Profiles -->
+        <div style="font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem;">Preset Scenario Profiles:</div>
+        <div class="scenario-buttons">
+          <button id="btn-scen-manual" class="btn-scenario active" onclick="selectScenario('manual')">
+            <div class="btn-scenario-title">🎚️ Manual Slider</div>
+            <div class="btn-scenario-desc">Direct control via slider above</div>
+          </button>
+          
+          <button id="btn-scen-ramp" class="btn-scenario" onclick="selectScenario('ramp')">
+            <div class="btn-scenario-title">📈 Linear Load Ramp</div>
+            <div class="btn-scenario-desc">Gradual climb 10 → 300 RPS</div>
+          </button>
+          
+          <button id="btn-scen-flash" class="btn-scenario" onclick="selectScenario('flash_sale')">
+            <div class="btn-scenario-title">⚡ Flash Sale Surge</div>
+            <div class="btn-scenario-desc">Instant jump to 350 RPS burst</div>
+          </button>
+
+          <button id="btn-scen-cyclic" class="btn-scenario" onclick="selectScenario('cyclic')">
+            <div class="btn-scenario-title">🌊 Daily Sine Wave</div>
+            <div class="btn-scenario-desc">Cyclic peak and valley load</div>
+          </button>
+        </div>
+
+        <!-- Instant Flash Burst Button -->
+        <button class="btn-burst" onclick="triggerInstantBurst()">
+          🚀 Trigger Instant +100 Order Burst Load!
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
